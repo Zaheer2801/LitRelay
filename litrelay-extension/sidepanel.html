@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LitRelay</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:        #2563eb;
+      --blue-dark:   #1d4ed8;
+      --blue-deep:   #1e3a8a;
+      --blue-light:  #eff6ff;
+      --blue-mid:    #dbeafe;
+      --slate-50:    #f8fafc;
+      --slate-100:   #f1f5f9;
+      --slate-200:   #e2e8f0;
+      --slate-400:   #94a3b8;
+      --slate-500:   #64748b;
+      --slate-700:   #334155;
+      --slate-900:   #0f172a;
+      --green:       #10b981;
+      --amber:       #f59e0b;
+      --red:         #ef4444;
+      --radius-sm:   6px;
+      --radius-md:   10px;
+      --radius-lg:   14px;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md:   0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--slate-100);
+      color: var(--slate-900);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Shell ───────────────────────────────────────────────────────── */
+    .shell { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .body  { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 0; }
+
+    /* ── Header ──────────────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue) 100%);
+      padding: 12px 14px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-icon {
+      width: 26px; height: 26px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    header h1 { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+    .header-btns { display: flex; gap: 4px; }
+    .hbtn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.9);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: background 0.15s;
+    }
+    .hbtn:hover { background: rgba(255,255,255,0.22); color: #fff; }
+    .hbtn svg { opacity: 0.9; }
+
+    /* ── Status ──────────────────────────────────────────────────────── */
+    #status-bar {
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      color: var(--slate-500);
+      flex-shrink: 0;
+    }
+    #status-bar.hidden { display: none; }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid var(--slate-200);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Paper card ──────────────────────────────────────────────────── */
+    #paper-card {
+      display: none;
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 15px 13px;
+      border: 1px solid var(--slate-200);
+    }
+    .paper-source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    .source-pill {
+      background: var(--blue-mid);
+      color: var(--blue-dark);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.2px;
+    }
+    .method-pill {
+      font-size: 10px;
+      color: var(--slate-400);
+      font-weight: 500;
+    }
+    .paper-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--slate-900);
+      margin-bottom: 5px;
+      letter-spacing: -0.15px;
+    }
+    .paper-meta {
+      font-size: 11.5px;
+      color: var(--slate-500);
+      line-height: 1.5;
+      margin-bottom: 11px;
+    }
+    #btn-save {
+      width: 100%;
+      padding: 7px 0;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--blue);
+      background: #fff;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.15s;
+    }
+    #btn-save:hover { background: var(--blue-light); }
+    #btn-save.saved { background: var(--blue); color: #fff; border-color: var(--blue); }
+    #btn-save.saved:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+
+    /* ── Task buttons ─────────────────────────────────────────────────── */
+    #task-bar {
+      display: none;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .task-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--slate-200);
+      background: #fff;
+      color: var(--slate-700);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+    }
+    .task-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-light);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    .task-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37,99,235,.3);
+    }
+    .task-btn:disabled { opacity: 0.45; cursor: default; transform: none; box-shadow: none; }
+    .task-icon { font-size: 14px; line-height: 1; }
+
+    /* ── Notices ─────────────────────────────────────────────────────── */
+    #no-keys-notice {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      font-size: 12px;
+      color: #92400e;
+      line-height: 1.6;
+    }
+    #no-keys-notice strong { display: block; margin-bottom: 4px; font-weight: 600; color: #78350f; }
+    .notice-btn {
+      margin-top: 8px;
+      background: var(--amber);
+      color: #fff;
+      border: none;
+      padding: 6px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .notice-btn:hover { background: #d97706; }
+
+    #error-notice {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 12px;
+      color: #991b1b;
+      line-height: 1.5;
+    }
+
+    /* ── Response card ───────────────────────────────────────────────── */
+    #response-area {
+      display: none;
+      background: #fff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .response-header {
+      background: var(--blue-light);
+      border-bottom: 1px solid var(--blue-mid);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .response-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--blue-dark);
+    }
+    .response-source {
+      font-size: 10.5px;
+      color: var(--slate-400);
+      font-weight: 500;
+    }
+    .response-body {
+      padding: 14px 15px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--slate-900);
+      word-break: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .response-body p { margin: 0 0 8px; }
+    .response-body p:last-child { margin-bottom: 0; }
+    .response-body strong { font-weight: 650; }
+    .response-body em { font-style: italic; color: var(--slate-700); }
+    .response-body h2,.response-body h3,.response-body h4 {
+      font-weight: 700; font-size: 13px; color: var(--slate-900);
+      margin: 14px 0 5px;
+    }
+    .response-body h2:first-child,.response-body h3:first-child,.response-body h4:first-child { margin-top: 0; }
+    .response-body ol,.response-body ul { padding-left: 20px; margin: 5px 0 10px; }
+    .response-body li { margin-bottom: 5px; line-height: 1.6; }
+    .response-body li:last-child { margin-bottom: 0; }
+    .response-body code {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      padding: 1px 5px; border-radius: 4px;
+      font-family: 'SF Mono','Cascadia Code',monospace; font-size: 11.5px;
+    }
+
+    /* ── Credibility score bar ───────────────────────────────────────── */
+    .cred-bar-wrap {
+      background: linear-gradient(135deg, #f0fdf4 0%, #fffbeb 50%, #fef2f2 100%);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 10px 13px 9px;
+      margin-bottom: 12px;
+    }
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .cred-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--slate-500);
+    }
+    .cred-verdict {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 9px;
+      border-radius: 20px;
+    }
+    .cred-verdict.strong { background: #d1fae5; color: #065f46; }
+    .cred-verdict.good   { background: #d1fae5; color: #047857; }
+    .cred-verdict.moderate { background: #fef3c7; color: #92400e; }
+    .cred-verdict.limited  { background: #ffedd5; color: #9a3412; }
+    .cred-verdict.weak   { background: #fee2e2; color: #991b1b; }
+    .cred-track {
+      height: 7px;
+      border-radius: 4px;
+      background: var(--slate-200);
+      overflow: hidden;
+    }
+    .cred-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .cred-signals {
+      font-size: 10px;
+      color: var(--slate-400);
+      margin-top: 5px;
+      display: flex;
+      gap: 8px;
+    }
+    .cred-sig-green { color: #059669; font-weight: 600; }
+    .cred-sig-amber { color: #d97706; font-weight: 600; }
+    .cred-sig-red   { color: #dc2626; font-weight: 600; }
+
+    /* ── Nav arrows (result ◀ ▶ navigation) ──────────────────────────── */
+    .nav-arrow {
+      background: none;
+      border: 1px solid var(--blue-mid);
+      border-radius: 4px;
+      color: var(--blue);
+      width: 24px; height: 22px;
+      font-size: 10px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s;
+      font-family: inherit;
+    }
+    .nav-arrow:hover:not(:disabled) { background: var(--blue-mid); }
+    .nav-arrow:disabled { opacity: 0.3; cursor: default; }
+
+    /* ── CSV export button ────────────────────────────────────────────── */
+    .results-export-btn {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--slate-500);
+      background: none;
+      border: 1px solid var(--slate-200);
+      border-radius: 4px;
+      padding: 2px 7px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s;
+    }
+    .results-export-btn:hover { background: var(--slate-100); color: var(--slate-700); border-color: var(--slate-400); }
+
+    /* ── Credibility keyword highlights ──────────────────────────────── */
+    mark.kw-green {
+      background: #d1fae5; color: #065f46;
+      border-radius: 4px; padding: 1px 5px;
+      font-weight: 700; font-style: normal;
+    }
+    mark.kw-amber {
+      background: #fef3c7; color: #92400e;
+      border-radius: 4px; padding: 1px 5px;
+      font-weight: 700; font-style: normal;
+    }
+    mark.kw-red {
+      background: #fee2e2; color: #991b1b;
+      border-radius: 4px; padding: 1px 5px;
+      font-weight: 700; font-style: normal;
+    }
+
+    /* ── Citation card ───────────────────────────────────────────────── */
+    #citation-block {
+      display: none;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+    }
+    .citation-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .citation-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--slate-500);
+    }
+    #btn-copy {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #btn-copy:hover { background: var(--blue-dark); }
+    .citation-text {
+      font-size: 12px;
+      color: var(--slate-700);
+      line-height: 1.6;
+      word-break: break-word;
+      font-style: italic;
+    }
+
+    /* ── Chat ────────────────────────────────────────────────────────── */
+    .chat-wrapper {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid var(--slate-200);
+      display: none;
+    }
+    .chat-inner {
+      display: flex;
+      gap: 7px;
+      align-items: flex-end;
+    }
+    #chat-input {
+      flex: 1;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-family: inherit;
+      resize: none;
+      min-height: 38px;
+      max-height: 90px;
+      outline: none;
+      line-height: 1.45;
+      color: var(--slate-900);
+      transition: border-color 0.15s;
+    }
+    #chat-input:focus { border-color: var(--blue); }
+    #chat-input::placeholder { color: var(--slate-400); }
+    #btn-send {
+      background: var(--blue);
+      border: none;
+      border-radius: var(--radius-md);
+      width: 36px; height: 36px;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    #btn-send:hover:not(:disabled) { background: var(--blue-dark); }
+    #btn-send:disabled { background: var(--slate-200); cursor: default; }
+
+    .spacer { min-height: 12px; }
+
+    /* ── Search results list ─────────────────────────────────────────── */
+    #results-section {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    /* Compact collapsed bar shown after a paper is selected */
+    #results-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 13px;
+      background: var(--blue-light);
+      border-bottom: 1px solid var(--blue-mid);
+    }
+    #results-bar-info {
+      font-size: 11px;
+      color: var(--blue-dark);
+      font-weight: 600;
+    }
+    #btn-change-paper {
+      font-size: 10.5px;
+      color: var(--blue);
+      background: none;
+      border: 1px solid var(--blue);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+    #btn-change-paper:hover { background: var(--blue-mid); }
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 9px;
+      border-bottom: 1px solid var(--slate-200);
+      background: var(--blue-light);
+    }
+    .results-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--blue-dark);
+    }
+    .results-hint { font-size: 10.5px; color: var(--slate-400); }
+    #results-list { max-height: 200px; overflow-y: auto; }
+    .result-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--slate-100);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .result-item:last-child { border-bottom: none; }
+    .result-item:hover { background: var(--blue-light); }
+    .result-item.selected { background: var(--blue-mid); }
+    .result-info { flex: 1; min-width: 0; }
+    .result-title {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--slate-900);
+      margin-bottom: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .result-meta { font-size: 10.5px; color: var(--slate-500); }
+    .result-select-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-self: center;
+      transition: background 0.15s;
+    }
+    .result-select-btn:hover { background: var(--blue-dark); }
+    .result-select-btn.active { background: var(--green); }
+
+    /* ── URL drop zone ───────────────────────────────────────────────── */
+    #url-adder {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    #drop-zone {
+      border: 2px dashed var(--slate-200);
+      border-radius: var(--radius-md);
+      margin: 11px 11px 0;
+      padding: 13px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: default;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    #drop-zone.drag-over {
+      border-color: var(--blue);
+      background: var(--blue-light);
+    }
+    .drop-icon { font-size: 20px; line-height: 1; }
+    #drop-label { font-size: 11.5px; color: var(--slate-400); font-weight: 500; text-align: center; }
+    #drop-zone.drag-over #drop-label { color: var(--blue); }
+    .url-row {
+      display: flex;
+      gap: 7px;
+      padding: 9px 11px 11px;
+      align-items: center;
+    }
+    #url-input {
+      flex: 1;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-family: inherit;
+      color: var(--slate-900);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    #url-input:focus { border-color: var(--blue); }
+    #url-input::placeholder { color: var(--slate-400); }
+    #btn-add-url {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 6px 13px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    #btn-add-url:hover:not(:disabled) { background: var(--blue-dark); }
+    #btn-add-url:disabled { background: var(--slate-200); cursor: default; }
+    #url-status {
+      display: none;
+      padding: 0 11px 10px;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+    #url-status.loading { display: flex; align-items: center; gap: 7px; color: var(--slate-500); }
+    #url-status.success { display: block; color: var(--green); font-weight: 500; }
+    #url-status.error   { display: block; color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+
+    <header>
+      <div class="logo">
+        <div class="logo-icon">📄</div>
+        <h1>LitRelay</h1>
+      </div>
+      <div class="header-btns">
+        <button class="hbtn" id="btn-dashboard">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Library
+        </button>
+        <button class="hbtn" id="btn-refresh" title="Re-extract from current page">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button class="hbtn" id="btn-settings" title="Settings">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="body" id="body">
+
+      <div id="status-bar">
+        <span class="spinner"></span>
+        <span id="status-text">Detecting paper…</span>
+      </div>
+
+      <!-- ── Search results list (Scholar / multi-result pages) ──────── -->
+      <div id="results-section" style="display:none">
+        <!-- Compact collapsed bar (visible after selecting a paper) -->
+        <div id="results-bar">
+          <button class="nav-arrow" id="btn-prev-result" title="Previous result (P)" disabled>◀</button>
+          <span id="results-bar-info"></span>
+          <button class="nav-arrow" id="btn-next-result" title="Next result (N)">▶</button>
+          <button id="btn-change-paper">Change ▾</button>
+        </div>
+        <!-- Full list (visible initially, hidden after selection) -->
+        <div id="results-expanded">
+          <div class="results-header">
+            <span class="results-title">Select a paper to analyze</span>
+            <div style="display:flex;gap:7px;align-items:center">
+              <button class="results-export-btn" id="btn-score-all" title="AI-score all results and rank them">⚡ Score All</button>
+              <button class="results-export-btn" id="btn-export-csv" title="Download results as CSV">↓ CSV</button>
+              <span class="results-hint" id="results-hint"></span>
+            </div>
+          </div>
+          <div id="results-list"></div>
+        </div>
+      </div>
+
+      <div id="paper-card">
+        <div class="paper-source-row">
+          <span class="source-pill" id="site-badge"></span>
+          <span class="method-pill" id="method-pill"></span>
+        </div>
+        <div class="paper-title" id="paper-title"></div>
+        <div class="paper-meta" id="paper-meta"></div>
+        <button id="btn-save">
+          <span id="save-icon">＋</span>
+          <span id="save-label">Save to Library</span>
+        </button>
+      </div>
+
+      <div id="task-bar">
+        <button class="task-btn" data-task="summarize">
+          <span class="task-icon">📝</span> Summarize
+        </button>
+        <button class="task-btn" data-task="score">
+          <span class="task-icon">⚡</span> Score
+        </button>
+        <button class="task-btn" data-task="cite">
+          <span class="task-icon">🔖</span> Cite
+        </button>
+        <button class="task-btn" data-task="verdict">
+          <span class="task-icon">🎯</span> Read?
+        </button>
+      </div>
+
+      <div id="no-keys-notice">
+        <strong>No API key found</strong>
+        Add a free Gemini key to enable AI features (1,500 req/day, no credit card).
+        <button class="notice-btn" id="btn-open-settings">Open Settings →</button>
+      </div>
+
+      <div id="error-notice"></div>
+
+      <div id="response-area">
+        <div class="response-header">
+          <span class="response-label" id="response-label">Response</span>
+          <span class="response-source" id="response-source"></span>
+        </div>
+        <div class="response-body" id="response-body"></div>
+      </div>
+
+      <div id="citation-block">
+        <div class="citation-top">
+          <span class="citation-label">Formatted Citation</span>
+          <button id="btn-copy">Copy &amp; Save</button>
+        </div>
+        <div class="citation-text" id="citation-text"></div>
+      </div>
+
+      <!-- ── URL drop zone ──────────────────────────────────────────── -->
+      <div id="url-adder">
+        <div id="drop-zone">
+          <span class="drop-icon">🔗</span>
+          <span id="drop-label">Drop a paper URL here</span>
+        </div>
+        <div class="url-row">
+          <input id="url-input" type="url" placeholder="Or paste URL…">
+          <button id="btn-add-url">Add</button>
+        </div>
+        <div id="url-status"></div>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <div class="chat-wrapper" id="chat-wrapper">
+      <div class="chat-inner">
+        <textarea id="chat-input" placeholder="Ask a follow-up question…" rows="1"></textarea>
+        <button id="btn-send" title="Send">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

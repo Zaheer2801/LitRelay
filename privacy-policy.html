@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LitRelay — Privacy Policy</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #f8fafc; color: #0f172a;
+      font-size: 15px; line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      padding: 32px 24px; text-align: center; color: #fff;
+    }
+    header h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+    header p { opacity: 0.8; font-size: 14px; }
+    main { max-width: 780px; margin: 48px auto; padding: 0 24px 80px; }
+    h2 { font-size: 18px; font-weight: 700; margin: 36px 0 10px; color: #1e3a8a; }
+    p  { margin-bottom: 14px; color: #334155; }
+    ul { padding-left: 22px; margin-bottom: 14px; color: #334155; }
+    li { margin-bottom: 7px; }
+    strong { color: #0f172a; font-weight: 600; }
+    .chip {
+      display: inline-block; background: #dbeafe; color: #1d4ed8;
+      border-radius: 20px; padding: 2px 11px; font-size: 13px; font-weight: 600;
+    }
+    .updated { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    a { color: #2563eb; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📄 LitRelay</h1>
+  <p>Privacy Policy</p>
+</header>
+
+<main>
+
+  <p class="updated">Last updated: May 2025</p>
+
+  <h2>Overview</h2>
+  <p>
+    LitRelay is a browser extension that helps researchers analyze academic papers using AI.
+    We are committed to your privacy. <strong>LitRelay does not have a server. It does not
+    collect, transmit, or store any of your data on our end.</strong> Everything stays on your
+    device or goes directly from your browser to the AI provider you configure.
+  </p>
+
+  <h2>What data LitRelay stores — and where</h2>
+  <p>All data is stored locally on your device using <code>chrome.storage.local</code>.
+     It never leaves your browser except when you explicitly trigger an AI request.</p>
+  <ul>
+    <li><strong>API keys</strong> — stored locally in your browser. Never sent anywhere except
+        directly to the AI provider you entered them for (Groq, Gemini, etc.).</li>
+    <li><strong>Saved papers</strong> — titles, authors, abstracts, and URLs you save to your
+        library. Stored locally only.</li>
+    <li><strong>Citations</strong> — formatted citation strings you copy. Stored locally only.</li>
+    <li><strong>Paper notes</strong> — annotations you write on papers. Stored locally only.</li>
+    <li><strong>Research scope</strong> — the optional description of your research interests.
+        Stored locally and sent to the AI as part of prompts.</li>
+    <li><strong>Usage stats</strong> — a local counter (papers analyzed today, streak). Never
+        transmitted anywhere.</li>
+    <li><strong>Conversation history</strong> — recent follow-up messages for context.
+        Stored locally and included in AI prompts.</li>
+  </ul>
+
+  <h2>What LitRelay sends to third-party AI providers</h2>
+  <p>When you click Summarize, Score, Cite, Read?, or send a chat message, LitRelay sends
+     a prompt to one of the AI providers you have configured. This prompt includes:</p>
+  <ul>
+    <li>The paper's title, authors, year, and abstract (extracted from the page you are on)</li>
+    <li>Your research scope (if set)</li>
+    <li>Your question or message</li>
+  </ul>
+  <p>This data is sent directly from your browser to the provider's API. LitRelay never sees it.
+     Each provider has its own privacy policy:</p>
+  <ul>
+    <li><a href="https://policies.google.com/privacy" target="_blank">Google Gemini</a></li>
+    <li><a href="https://groq.com/privacy-policy/" target="_blank">Groq</a></li>
+    <li><a href="https://cerebras.ai/privacy-policy" target="_blank">Cerebras</a></li>
+    <li><a href="https://openrouter.ai/privacy" target="_blank">OpenRouter</a></li>
+    <li><a href="https://huggingface.co/privacy" target="_blank">HuggingFace</a></li>
+    <li><a href="https://privacy.microsoft.com/" target="_blank">GitHub Models (Microsoft)</a></li>
+  </ul>
+
+  <h2>Permissions explained</h2>
+  <ul>
+    <li><strong>storage</strong> — to save your library, citations, notes, and settings locally.</li>
+    <li><strong>activeTab</strong> — to read the current paper page and extract metadata when
+        you open the side panel.</li>
+    <li><strong>scripting</strong> — to inject the content script that extracts paper metadata
+        from the page.</li>
+    <li><strong>sidePanel</strong> — to display the LitRelay side panel.</li>
+    <li><strong>tabs</strong> — to detect navigation between pages and auto-refresh the side
+        panel when you move to a new paper.</li>
+    <li><strong>alarms</strong> — reserved for future scheduled features; not actively used.</li>
+    <li><strong>Host access to all URLs</strong> — required for the "Drop a URL" feature, which
+        opens any paper URL in a hidden background tab to extract its metadata. LitRelay only
+        accesses URLs you explicitly drop or paste. It does not scan your browsing history or
+        monitor any pages passively.</li>
+  </ul>
+
+  <h2>Data you can delete</h2>
+  <p>All locally stored data can be cleared at any time by:</p>
+  <ul>
+    <li>Removing individual papers or citations from the LitRelay dashboard</li>
+    <li>Going to <strong>chrome://settings/siteData</strong>, finding the LitRelay extension,
+        and clearing its storage</li>
+    <li>Uninstalling the extension (removes all local data automatically)</li>
+  </ul>
+
+  <h2>Children's privacy</h2>
+  <p>LitRelay is intended for researchers and students aged 13 and older.
+     We do not knowingly collect information from children under 13.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If we update this policy, we will revise the "Last updated" date above.
+     Continued use of LitRelay after changes constitutes acceptance of the updated policy.</p>
+
+  <h2>Contact</h2>
+  <p>Questions? Open an issue on our
+     <a href="https://github.com/zshaik2801/litrelay" target="_blank">GitHub repository</a>
+     or email <a href="mailto:zshaik2801@gmail.com">zshaik2801@gmail.com</a>.</p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LitRelay Settings</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 0 0 40px;
+    }
+
+    header {
+      background: #0066cc;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    header h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+    header span { font-size: 13px; opacity: 0.85; }
+
+    .container { max-width: 620px; margin: 0 auto; padding: 0 20px; }
+
+    section {
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #e0e4ea;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    section h2 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #0066cc;
+      margin-bottom: 14px;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    label span {
+      font-weight: 400;
+      color: #777;
+      font-size: 11px;
+    }
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      border: 1px solid #cdd3dc;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      color: #1a1a1a;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    textarea:focus,
+    select:focus { border-color: #0066cc; }
+    textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+    .key-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .key-row input { flex: 1; }
+    .toggle-btn {
+      background: none;
+      border: 1px solid #cdd3dc;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      color: #555;
+      white-space: nowrap;
+    }
+    .toggle-btn:hover { border-color: #0066cc; color: #0066cc; }
+
+    .save-btn {
+      background: #0066cc;
+      color: #fff;
+      border: none;
+      padding: 9px 22px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+      margin-top: 4px;
+    }
+    .save-btn:hover { background: #0052a3; }
+    .save-btn:disabled { background: #aac8e8; cursor: default; }
+
+    #save-status {
+      display: inline-block;
+      font-size: 12px;
+      color: #28a745;
+      margin-left: 10px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    #save-status.visible { opacity: 1; }
+
+    .usage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+    }
+    .usage-card {
+      background: #f0f4ff;
+      border-radius: 6px;
+      padding: 9px 12px;
+    }
+    .usage-card .provider-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0052a3;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .usage-card .call-count {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-top: 2px;
+    }
+    .usage-card .label {
+      font-size: 10px;
+      color: #777;
+    }
+    .usage-date {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 10px;
+    }
+
+    .danger-btn {
+      background: none;
+      border: 1px solid #d9534f;
+      color: #d9534f;
+      padding: 7px 16px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .danger-btn:hover { background: #fff0f0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LitRelay</h1>
+    <span>Settings</span>
+  </header>
+
+  <div class="container">
+
+    <section>
+      <h2>API Keys</h2>
+      <p style="font-size:11px;color:#666;margin-bottom:14px;">
+        Enter at least one key. LitRelay tries providers in order: Gemini → Groq → Cerebras → OpenRouter → GitHub → HuggingFace.
+        All keys are stored locally in your browser.
+      </p>
+
+      <div class="field">
+        <label>Gemini <span>— aistudio.google.com (free, 1 500 req/day)</span></label>
+        <div class="key-row">
+          <input type="password" id="key-gemini" placeholder="AIza…" autocomplete="off">
+          <button class="toggle-btn" data-for="key-gemini">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Groq <span>— console.groq.com (free tier)</span></label>
+        <div class="key-row">
+          <input type="password" id="key-groq" placeholder="gsk_…" autocomplete="off">
+          <button class="toggle-btn" data-for="key-groq">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Cerebras <span>— cloud.cerebras.ai (free tier)</span></label>
+        <div class="key-row">
+          <input type="password" id="key-cerebras" placeholder="csk-…" autocomplete="off">
+          <button class="toggle-btn" data-for="key-cerebras">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>OpenRouter <span>— openrouter.ai (free models available)</span></label>
+        <div class="key-row">
+          <input type="password" id="key-openrouter" placeholder="sk-or-…" autocomplete="off">
+          <button class="toggle-btn" data-for="key-openrouter">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>GitHub Models <span>— github.com/marketplace/models (free preview)</span></label>
+        <div class="key-row">
+          <input type="password" id="key-github" placeholder="ghp_…" autocomplete="off">
+          <button class="toggle-btn" data-for="key-github">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>HuggingFace <span>— huggingface.co/settings/tokens (free tier)</span></label>
+        <div class="key-row">
+          <input type="password" id="key-huggingface" placeholder="hf_…" autocomplete="off">
+          <button class="toggle-btn" data-for="key-huggingface">Show</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Research Context</h2>
+      <div class="field">
+        <label>Your research scope <span>— helps AI tailor summaries and scores</span></label>
+        <textarea id="scope" placeholder="e.g. I study cancer immunotherapy and am interested in clinical trial design quality…"></textarea>
+      </div>
+    </section>
+
+    <section>
+      <h2>Citation Style</h2>
+      <div class="field">
+        <label>Default format</label>
+        <select id="citation-style">
+          <option value="apa">APA 7th edition</option>
+          <option value="ieee">IEEE</option>
+          <option value="harvard">Harvard</option>
+          <option value="custom">Custom template</option>
+        </select>
+      </div>
+      <div class="field" id="custom-tpl-field" style="display:none">
+        <label>Custom template <span>— use {authors} {year} {title} {doi} {url} {site}</span></label>
+        <input type="text" id="custom-tpl" placeholder="{authors} ({year}). {title}. {url}">
+        <p style="font-size:10px;color:#888;margin-top:4px;">
+          Example: <code style="font-size:10px">{authors} ({year}). {title}. doi:{doi}</code>
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <button class="save-btn" id="btn-save">Save Settings</button>
+      <span id="save-status">Saved!</span>
+    </section>
+
+    <section>
+      <h2>Today's Usage</h2>
+      <p class="usage-date" id="usage-date">—</p>
+      <div class="usage-grid" id="usage-grid">
+        <p style="font-size:12px;color:#888;">No calls yet today.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Data</h2>
+      <button class="danger-btn" id="btn-clear">Clear All LitRelay Data</button>
+      <p style="font-size:11px;color:#999;margin-top:8px;">Removes all keys, history, and cached responses from local storage.</p>
+    </section>
+
+  </div>
+  <script src="options.js" type="module"></script>
+</body>
+</html>

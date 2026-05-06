@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LitRelay</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 360px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────── */
+    header {
+      background: #0066cc;
+      color: #fff;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.3px; }
+    #btn-settings {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 3px;
+      color: rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+    }
+    #btn-settings:hover { color: #fff; }
+
+    /* ── Status / spinner ───────────────────────────────────────────── */
+    #status-bar {
+      padding: 9px 13px;
+      font-size: 11px;
+      color: #666;
+      background: #f5f7fa;
+      border-bottom: 1px solid #e8eaf0;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .spinner {
+      width: 12px; height: 12px;
+      border: 2px solid #cdd3dc;
+      border-top-color: #0066cc;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Paper card ─────────────────────────────────────────────────── */
+    #paper-card {
+      display: none;
+      padding: 11px 13px 10px;
+      border-bottom: 1px solid #e8eaf0;
+    }
+    .paper-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1.4;
+      margin-bottom: 3px;
+    }
+    .paper-meta {
+      font-size: 10px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    /* ── Task buttons ───────────────────────────────────────────────── */
+    #task-bar {
+      display: none;
+      padding: 9px 13px;
+      gap: 6px;
+      border-bottom: 1px solid #e8eaf0;
+      flex-wrap: wrap;
+    }
+    .task-btn {
+      flex: 1;
+      min-width: 80px;
+      border: 1px solid #0066cc;
+      background: #fff;
+      color: #0066cc;
+      padding: 6px 4px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .task-btn:hover:not(:disabled) { background: #e8f0fe; }
+    .task-btn:disabled { border-color: #cdd3dc; color: #aaa; cursor: default; }
+    .task-btn.active { background: #0066cc; color: #fff; }
+
+    /* ── AI response area ───────────────────────────────────────────── */
+    #response-area {
+      display: none;
+      padding: 11px 13px 10px;
+      border-bottom: 1px solid #e8eaf0;
+    }
+    .response-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #0066cc;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .response-label .source {
+      font-size: 9px;
+      font-weight: 400;
+      color: #999;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .response-text {
+      font-size: 12px;
+      color: #222;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* ── Citation block ─────────────────────────────────────────────── */
+    #citation-block {
+      display: none;
+      background: #f0f4ff;
+      border-radius: 5px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    .citation-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #0052a3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .citation-text {
+      font-size: 11px;
+      color: #1a1a1a;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    #btn-copy {
+      background: none;
+      border: 1px solid #aac0e8;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 10px;
+      color: #0052a3;
+      cursor: pointer;
+    }
+    #btn-copy:hover { background: #e8f0fe; }
+
+    /* ── No-keys notice ─────────────────────────────────────────────── */
+    #no-keys-notice {
+      display: none;
+      padding: 12px 13px;
+      font-size: 12px;
+      color: #555;
+      line-height: 1.5;
+    }
+    #no-keys-notice a {
+      color: #0066cc;
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-size: 12px;
+      padding: 0;
+    }
+
+    /* ── Error notice ───────────────────────────────────────────────── */
+    #error-notice {
+      display: none;
+      padding: 10px 13px;
+      font-size: 12px;
+      color: #b00020;
+      line-height: 1.45;
+    }
+
+    /* ── Chat input ─────────────────────────────────────────────────── */
+    #chat-area {
+      display: none;
+      padding: 9px 13px;
+      border-top: 1px solid #e8eaf0;
+      gap: 6px;
+      align-items: flex-end;
+    }
+    #chat-input {
+      flex: 1;
+      border: 1px solid #cdd3dc;
+      border-radius: 5px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      resize: none;
+      max-height: 80px;
+      min-height: 32px;
+      outline: none;
+      line-height: 1.45;
+    }
+    #chat-input:focus { border-color: #0066cc; }
+    #btn-send {
+      background: #0066cc;
+      border: none;
+      border-radius: 5px;
+      padding: 7px 11px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #btn-send:hover:not(:disabled) { background: #0052a3; }
+    #btn-send:disabled { background: #aac8e8; cursor: default; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LitRelay</h1>
+    <button id="btn-settings" title="Settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </header>
+
+  <div id="status-bar">Detecting paper…</div>
+
+  <div id="paper-card">
+    <div class="paper-title" id="paper-title"></div>
+    <div class="paper-meta" id="paper-meta"></div>
+  </div>
+
+  <div id="task-bar">
+    <button class="task-btn" data-task="summarize">Summarize</button>
+    <button class="task-btn" data-task="score">Score</button>
+    <button class="task-btn" data-task="cite">Cite</button>
+  </div>
+
+  <div id="no-keys-notice">
+    No API keys found. <a id="link-settings">Open Settings</a> to add a free key (Gemini recommended).
+  </div>
+
+  <div id="error-notice"></div>
+
+  <div id="response-area">
+    <div class="response-label">
+      <span id="response-label-text">Response</span>
+      <span class="source" id="response-source"></span>
+    </div>
+    <div class="response-text" id="response-text"></div>
+    <div id="citation-block">
+      <div class="citation-label">
+        <span>Formatted Citation</span>
+        <button id="btn-copy">Copy</button>
+      </div>
+      <div class="citation-text" id="citation-text"></div>
+    </div>
+  </div>
+
+  <div id="chat-area">
+    <textarea id="chat-input" placeholder="Ask a follow-up question…" rows="1"></textarea>
+    <button id="btn-send">Send</button>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
